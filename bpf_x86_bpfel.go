@@ -22,22 +22,6 @@ type bpfConnectionEventT struct {
 	_     [3]byte
 }
 
-type bpfGoConnArgs struct {
-	_       structs.HostLayout
-	Fd      uint32
-	_       [4]byte
-	ConnPtr uint64
-	BufPtr  uint64
-	BufLen  uint64
-}
-
-type bpfGoRuntimeArgs struct {
-	_           structs.HostLayout
-	GoroutineId uint64
-	ConnPtr     uint64
-	StartTime   uint64
-}
-
 type bpfMongodbTimingT struct {
 	_         structs.HostLayout
 	StartTime uint64
@@ -51,13 +35,12 @@ type bpfSockKey struct {
 }
 
 type bpfSslReadArgs struct {
-	_            structs.HostLayout
-	Fd           uint32
-	_            [4]byte
-	Buf          uint64
-	Num          int32
-	_            [4]byte
-	ReadbytesPtr uint64
+	_   structs.HostLayout
+	Fd  uint32
+	_   [4]byte
+	Buf uint64
+	Num int32
+	_   [4]byte
 }
 
 // loadBpf returns the embedded CollectionSpec for bpf.
@@ -119,10 +102,6 @@ type bpfMapSpecs struct {
 	ActiveReads    *ebpf.MapSpec `ebpf:"active_reads"`
 	ActiveSslReads *ebpf.MapSpec `ebpf:"active_ssl_reads"`
 	Connections    *ebpf.MapSpec `ebpf:"connections"`
-	GoActiveReads  *ebpf.MapSpec `ebpf:"go_active_reads"`
-	GoActiveWrites *ebpf.MapSpec `ebpf:"go_active_writes"`
-	GoConnFdMap    *ebpf.MapSpec `ebpf:"go_conn_fd_map"`
-	GoRuntimeInfo  *ebpf.MapSpec `ebpf:"go_runtime_info"`
 	MongoQueries   *ebpf.MapSpec `ebpf:"mongo_queries"`
 	QueryTimings   *ebpf.MapSpec `ebpf:"query_timings"`
 	Timing         *ebpf.MapSpec `ebpf:"timing"`
@@ -157,10 +136,6 @@ type bpfMaps struct {
 	ActiveReads    *ebpf.Map `ebpf:"active_reads"`
 	ActiveSslReads *ebpf.Map `ebpf:"active_ssl_reads"`
 	Connections    *ebpf.Map `ebpf:"connections"`
-	GoActiveReads  *ebpf.Map `ebpf:"go_active_reads"`
-	GoActiveWrites *ebpf.Map `ebpf:"go_active_writes"`
-	GoConnFdMap    *ebpf.Map `ebpf:"go_conn_fd_map"`
-	GoRuntimeInfo  *ebpf.Map `ebpf:"go_runtime_info"`
 	MongoQueries   *ebpf.Map `ebpf:"mongo_queries"`
 	QueryTimings   *ebpf.Map `ebpf:"query_timings"`
 	Timing         *ebpf.Map `ebpf:"timing"`
@@ -171,10 +146,6 @@ func (m *bpfMaps) Close() error {
 		m.ActiveReads,
 		m.ActiveSslReads,
 		m.Connections,
-		m.GoActiveReads,
-		m.GoActiveWrites,
-		m.GoConnFdMap,
-		m.GoRuntimeInfo,
 		m.MongoQueries,
 		m.QueryTimings,
 		m.Timing,
