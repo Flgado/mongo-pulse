@@ -276,11 +276,9 @@ int handle_connect(struct trace_event_raw_sys_enter *ctx) {
 // OpenSSL 3.x SSL handlers
 SEC("uprobe/SSL_write_ex")
 int BPF_UPROBE(ssl_write_ex, void *ssl, void *buffer, size_t num, size_t *written) {
-    bpf_printk("mongo-pulse: SSL_write_ex: num=%zu", num);
     
     int fd = get_ssl_fd_write(ssl);
     if (fd < 0) {
-        bpf_printk("mongo-pulse: SSL_write_ex: failed to get FD");
         return 0;
     }
     
@@ -290,11 +288,9 @@ int BPF_UPROBE(ssl_write_ex, void *ssl, void *buffer, size_t num, size_t *writte
 
 SEC("uprobe/SSL_read_ex")
 int BPF_UPROBE(ssl_read_ex, void *ssl, void *buffer, size_t num, size_t *readbytes) {
-    bpf_printk("mongo-pulse: SSL_read_ex: num=%zu", num);
     
     int fd = get_ssl_fd_read(ssl);
     if (fd < 0) {
-        bpf_printk("mongo-pulse: SSL_read_ex: failed to get FD");
         return 0;
     }
     

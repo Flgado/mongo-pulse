@@ -1,6 +1,5 @@
 .PHONY: generate build docker-build docker-run clean
 
-# Generate eBPF bytecode
 generate:
 	go generate
 

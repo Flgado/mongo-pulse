@@ -33,8 +33,8 @@ type MongoDBEvent struct {
 	FD          uint32
 	RequestID   uint32
 	PayloadSize uint32
-	Encrypted   uint8   // Add encrypted flag
-	_           [3]byte // padding
+	Encrypted   uint8
+	_           [3]byte
 	Connection  ConnectionEvent
 	Payload     [1024]byte
 }
@@ -47,7 +47,6 @@ type QueryTiming struct {
 	RequestID uint32 // Request ID for correlation
 }
 
-// TimingStore holds pending events or timings waiting to be matched
 type TimingStore struct {
 	sync.Mutex
 	pendingOps     map[string]*MongoDBEvent
@@ -93,7 +92,6 @@ func (ts *TimingStore) AddTiming(t QueryTiming) (matchedEv *MongoDBEvent, ok boo
 }
 
 func main() {
-	// Subscribe to signals for graceful shutdown
 	stopper := make(chan os.Signal, 1)
 	signal.Notify(stopper, os.Interrupt, syscall.SIGTERM)
 
@@ -151,7 +149,6 @@ func main() {
 	var sslLinks []link.Link
 
 	encryptedTrafficEnabled := false
-	// Try to attach to all found SSL libraries
 	for _, sslPath := range sslPaths {
 		if _, err := os.Stat(sslPath); os.IsNotExist(err) {
 			continue
@@ -191,7 +188,6 @@ func main() {
 		}
 	}
 
-	// Cleanup SSL links when done
 	defer func() {
 		for _, l := range sslLinks {
 			l.Close()
@@ -205,7 +201,6 @@ func main() {
 		log.Println("🔍 SSL monitoring enabled - encrypted traffic will be captured")
 	}
 
-	// Open ring buffer readers
 	mongoRd, err := ringbuf.NewReader(objs.MongoQueries)
 	if err != nil {
 		log.Fatalf("opening mongo ringbuf reader: %s", err)
@@ -282,14 +277,13 @@ func printMongoDBEventWithTiming(event *MongoDBEvent, delta uint32) {
 	if event.Encrypted != 0 {
 		log.Printf("   🔒 This query was encrypted")
 	}
-	// Extract readable strings
+
 	payload := event.Payload[:event.PayloadSize]
 	allStrings := extractAllStrings(payload)
 	if len(allStrings) > 0 {
 		log.Printf("   📝 All Readable Strings: %v", allStrings)
 	}
 
-	// Show connection info if available
 	if event.Connection.Port != 0 {
 		log.Printf("   🌐 Connection: %s:%d", formatIPAddress(&event.Connection), event.Connection.Port)
 	}
@@ -302,7 +296,7 @@ func formatIPAddress(conn *ConnectionEvent) string {
 		return fmt.Sprintf("%d.%d.%d.%d",
 			conn.DstIP[12], conn.DstIP[13], conn.DstIP[14], conn.DstIP[15])
 	}
-	// IPv6
+
 	return fmt.Sprintf("%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x",
 		conn.DstIP[0], conn.DstIP[1], conn.DstIP[2], conn.DstIP[3],
 		conn.DstIP[4], conn.DstIP[5], conn.DstIP[6], conn.DstIP[7],
